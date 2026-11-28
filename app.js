@@ -164,69 +164,21 @@
     requestRender(true);
   }
 
-  function drawFrameToStage(img, isOverlayBlend = false) {
+  function drawFrameToStage(img) {
     if (!ctx || !img) return;
-    const viewRatio = canvasCssWidth / canvasCssHeight;
-    const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
-    const isPortraitMobile = viewRatio < 1.02;
+    const isDesktopFullBleed = window.matchMedia('(min-width: 52rem)').matches;
 
-    if (isPortraitMobile) {
-      // 1. On base pass, paint a rich ambient dark-espresso backdrop + soft blurred glow
-      if (!isOverlayBlend) {
-        ctx.fillStyle = '#140d09';
-        ctx.fillRect(0, 0, canvasCssWidth, canvasCssHeight);
-
-        // Softly blurred atmospheric color wash behind the crisp stage
-        const bgHeight = canvasCssHeight;
-        const bgWidth = bgHeight * imgRatio;
-        const bgX = (canvasCssWidth - bgWidth) * 0.58;
-        ctx.save();
-        if ('filter' in ctx) {
-          ctx.filter = 'blur(22px)';
-        }
-        ctx.globalAlpha = 0.28;
-        ctx.drawImage(img, bgX, 0, bgWidth, bgHeight);
-        ctx.restore();
-      }
-
-      // 2. Crisp uncropped cup & kettle stage in the upper-middle mobile viewport
-      // 1.15x width with 0.66 X-anchor displays x = 8%..96% & y = 0%..100% of the frame,
-      // keeping 100% of the ceramic cup, handle, wooden board, and kettle spout visible!
-      const drawWidth = canvasCssWidth * 1.15;
-      const drawHeight = drawWidth / imgRatio;
-      const offsetX = (canvasCssWidth - drawWidth) * 0.66;
-
-      // Position cleanly below header + top HUD, well above bottom story text
-      const desiredTop = Math.max(108, Math.min(148, canvasCssHeight * 0.165));
-      const maxStageTop = Math.max(96, canvasCssHeight * 0.5 - drawHeight);
-      const offsetY = Math.min(desiredTop, maxStageTop);
-
-      ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
-
-      // 3. Micro edge feathering (10px) into ambient backdrop so the cup base at y=99% stays 100% bright
-      if (!isOverlayBlend) {
-        const feather = 10;
-        const topGrad = ctx.createLinearGradient(0, offsetY - 1, 0, offsetY + feather);
-        topGrad.addColorStop(0, 'rgba(20, 13, 9, 0.85)');
-        topGrad.addColorStop(1, 'rgba(20, 13, 9, 0)');
-        ctx.fillStyle = topGrad;
-        ctx.fillRect(0, offsetY - 2, canvasCssWidth, feather + 2);
-
-        const botGrad = ctx.createLinearGradient(
-          0,
-          offsetY + drawHeight - feather,
-          0,
-          offsetY + drawHeight + 1
-        );
-        botGrad.addColorStop(0, 'rgba(20, 13, 9, 0)');
-        botGrad.addColorStop(1, 'rgba(20, 13, 9, 0.88)');
-        ctx.fillStyle = botGrad;
-        ctx.fillRect(0, offsetY + drawHeight - feather, canvasCssWidth, feather + 2);
-      }
+    if (!isDesktopFullBleed) {
+      // On mobile/tablet (< 52rem), #cup-canvas sits inside a dedicated 16:9 wrapper,
+      // matching the exact 1280x720 frame aspect ratio so 100% of the cup, handle,
+      // wooden board, pinecones, and pouring kettle are ALWAYS visible with zero crop!
+      ctx.drawImage(img, 0, 0, canvasCssWidth, canvasCssHeight);
       return;
     }
 
-    // Landscape / Tablet / Desktop full-bleed cover with cup-preserving vertical anchor
+    // Desktop (>= 52rem) full-bleed cover with cup-preserving anchor
+    const viewRatio = canvasCssWidth / canvasCssHeight;
+    const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
     let drawWidth;
     let drawHeight;
 
@@ -338,38 +290,11 @@
 
     if (lowerImg && (forceDraw || key !== lastRenderedIndex)) {
       ctx.globalAlpha = 1;
-      drawFrameToStage(lowerImg, false);
+      drawFrameToStage(lowerImg);
       if (upperImg && upperImg !== lowerImg && alpha > 0.02) {
         ctx.globalAlpha = alpha;
-        drawFrameToStage(upperImg, true);
+        drawFrameToStage(upperImg);
         ctx.globalAlpha = 1;
-        // Re-apply subtle micro edge feather on portrait mobile when blending two frames
-        if (canvasCssWidth / canvasCssHeight < 1.02) {
-          const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
-          const drawWidth = canvasCssWidth * 1.15;
-          const drawHeight = drawWidth / imgRatio;
-          const desiredTop = Math.max(108, Math.min(148, canvasCssHeight * 0.165));
-          const maxStageTop = Math.max(96, canvasCssHeight * 0.5 - drawHeight);
-          const offsetY = Math.min(desiredTop, maxStageTop);
-
-          const feather = 10;
-          const topGrad = ctx.createLinearGradient(0, offsetY - 1, 0, offsetY + feather);
-          topGrad.addColorStop(0, 'rgba(20, 13, 9, 0.85)');
-          topGrad.addColorStop(1, 'rgba(20, 13, 9, 0)');
-          ctx.fillStyle = topGrad;
-          ctx.fillRect(0, offsetY - 2, canvasCssWidth, feather + 2);
-
-          const botGrad = ctx.createLinearGradient(
-            0,
-            offsetY + drawHeight - feather,
-            0,
-            offsetY + drawHeight + 1
-          );
-          botGrad.addColorStop(0, 'rgba(20, 13, 9, 0)');
-          botGrad.addColorStop(1, 'rgba(20, 13, 9, 0.88)');
-          ctx.fillStyle = botGrad;
-          ctx.fillRect(0, offsetY + drawHeight - feather, canvasCssWidth, feather + 2);
-        }
       }
       lastRenderedIndex = key;
     }
@@ -404,6 +329,9 @@
 
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', resizeCanvas, { passive: true });
+  if (typeof ResizeObserver === 'function' && canvas?.parentElement) {
+    new ResizeObserver(() => resizeCanvas()).observe(canvas.parentElement);
+  }
 
   // =========================================================
   // 4. CAFÉ MENU DATA, FILTERING & TASTING TRAY (PRE-ORDER)

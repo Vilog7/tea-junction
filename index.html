@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+  <meta http-equiv="Pragma" content="no-cache" />
+  <meta http-equiv="Expires" content="0" />
   <meta name="theme-color" content="#160f0b" />
   <meta name="description" content="Tea Junction Café — Heirloom kettle-brewed chai, single-estate Indian teas, velvety micro-foam tea lattes, and warm neighborhood hospitality." />
   <title>Tea Junction Café — Brewed Slow, Poured Warm</title>
@@ -23,7 +26,7 @@
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261128-mobilefix" />
 </head>
 <body>
   <!-- Native CSS Scroll-Driven Top Progress Line -->
@@ -116,18 +119,7 @@
     <section class="pour-scrolly" id="pour-experience" aria-label="Interactive cup-filling story">
       <!-- Sticky Viewport Stage -->
       <div class="pour-sticky-stage">
-        <canvas
-          id="cup-canvas"
-          width="1280"
-          height="720"
-          role="img"
-          aria-label="Heirloom kettle pouring rich tea decoction into a ceramic cup on mango wood, followed by velvety steamed milk forming latte art as you scroll."
-        ></canvas>
-
-        <!-- Atmospheric Vignette Overlays for Legible Contrast -->
-        <div class="stage-vignette" aria-hidden="true"></div>
-
-        <!-- Top Stage Telemetry / Frame Loader Pill -->
+        <!-- Top Stage Telemetry / Frame Loader + Mobile Cup Gauge -->
         <div class="stage-top-hud">
           <div class="brew-phase-pill" id="brew-phase-pill">
             <span class="phase-dot" aria-hidden="true"></span>
@@ -140,7 +132,19 @@
           </div>
         </div>
 
-        <!-- Right / Side Vertical Cup-Fill Gauge -->
+        <!-- Dedicated Cup Visual Stage (16:9 full-frame uncropped on mobile, full-bleed on desktop) -->
+        <div class="cup-canvas-wrap">
+          <canvas
+            id="cup-canvas"
+            width="1280"
+            height="720"
+            role="img"
+            aria-label="Heirloom kettle pouring rich tea decoction into a ceramic cup on mango wood, followed by velvety steamed milk forming latte art as you scroll."
+          ></canvas>
+          <div class="stage-vignette" aria-hidden="true"></div>
+        </div>
+
+        <!-- Cup-Fill Gauge (Sleek inline bar below video on mobile, vertical side gauge on desktop) -->
         <aside class="cup-gauge" aria-label="Cup fill level">
           <div class="cup-gauge-icon" aria-hidden="true">
             <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
@@ -567,6 +571,6 @@
     </div>
   </dialog>
 
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261128-mobilefix" defer></script>
 </body>
 </html>

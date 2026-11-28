@@ -419,70 +419,59 @@ button {
   overflow: clip;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  justify-content: flex-start;
+  padding-top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.55rem);
+  padding-bottom: calc(4.35rem + env(safe-area-inset-bottom, 0px));
+  background: radial-gradient(circle at 50% 30%, #261810 0%, var(--color-bg-deep) 75%);
+}
+
+/* Mobile-First Dedicated 16:9 Cup Stage:
+   Shows 100% of the cup, handle, wooden board, and kettle pour with ZERO cropping and ZERO overlapping text! */
+.cup-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
+  overflow: hidden;
+  background-color: var(--color-bg-deep);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
 }
 
 #cup-canvas {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  z-index: 1;
+  display: block;
 }
 
-/* Carefully tuned directional vignette:
-   keeps center/upper cup + pouring spout bright & clear,
-   while darkening bottom/left card area for >7:1 text contrast */
 .stage-vignette {
   position: absolute;
   inset: 0;
   z-index: 2;
   pointer-events: none;
+  /* Gentle top & bottom edge blend into dark espresso on mobile without dimming the cup */
   background:
     linear-gradient(
       180deg,
-      rgba(16, 10, 7, 0.42) 0%,
-      rgba(16, 10, 7, 0) 16%,
-      rgba(16, 10, 7, 0) 58%,
-      rgba(14, 9, 6, 0.84) 76%,
-      rgba(14, 9, 6, 0.97) 100%
+      rgba(20, 13, 9, 0.55) 0%,
+      rgba(20, 13, 9, 0) 10%,
+      rgba(20, 13, 9, 0) 90%,
+      rgba(20, 13, 9, 0.72) 100%
     );
 }
 
-@media (min-width: 52rem) {
-  .stage-vignette {
-    background:
-      linear-gradient(
-        180deg,
-        rgba(16, 10, 7, 0.52) 0%,
-        rgba(16, 10, 7, 0.04) 24%,
-        rgba(16, 10, 7, 0.12) 52%,
-        rgba(14, 9, 6, 0.78) 78%,
-        rgba(14, 9, 6, 0.95) 100%
-      ),
-      radial-gradient(
-        circle at 56% 44%,
-        rgba(20, 13, 9, 0) 35%,
-        rgba(14, 9, 6, 0.4) 100%
-      );
-  }
-}
-
-/* Stage Top HUD */
+/* Stage Top HUD (above canvas on mobile, floating top bar on desktop) */
 .stage-top-hud {
-  position: absolute;
-  top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.75rem);
-  left: max(1rem, env(safe-area-inset-left, 0px));
-  right: max(1rem, env(safe-area-inset-right, 0px));
+  width: 100%;
   max-width: 76rem;
-  margin: 0 auto;
+  margin: 0 auto 0.45rem;
+  padding: 0 max(1rem, env(safe-area-inset-left, 0px));
   z-index: 4;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   pointer-events: none;
+  flex-shrink: 0;
 }
 
 .brew-phase-pill,
@@ -537,35 +526,40 @@ button {
 }
 
 /* Cup Fill Gauge:
-   Compact horizontal bar below the cup stage on mobile (so it never covers the cup handle/spout!),
+   Clean inline bar right below the 16:9 cup stage on mobile (zero overlap on cup!),
    vertical pill gauge on desktop */
 .cup-gauge {
-  position: absolute;
-  left: max(1rem, env(safe-area-inset-left, 0px));
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 2.2rem);
+  width: 100%;
+  max-width: 76rem;
+  margin: 0.65rem auto 0.45rem;
+  padding: 0 max(1rem, env(safe-area-inset-left, 0px));
   z-index: 4;
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0;
+  gap: 0.65rem;
   background: transparent;
   border: none;
   pointer-events: none;
+  flex-shrink: 0;
 }
 
 .cup-gauge-icon {
   color: var(--color-amber-bright);
-  display: none;
+  display: grid;
+  place-items: center;
+}
+
+.cup-gauge-icon svg {
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
 .gauge-track {
   flex: 1;
-  max-width: 7.5rem;
-  height: 4px;
+  height: 5px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.16);
   position: relative;
   overflow: hidden;
 }
@@ -583,43 +577,90 @@ button {
   display: inline-flex;
   flex-direction: row;
   align-items: baseline;
-  gap: 0.3rem;
+  gap: 0.35rem;
   line-height: 1;
   text-shadow: 0 2px 10px rgba(10, 6, 4, 0.95);
 }
 
 .gauge-pct {
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
   color: #ffffff;
 }
 
 .gauge-caption {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: 0.6rem;
   letter-spacing: 0.08em;
   color: var(--color-text-muted-light);
 }
 
-/* Synchronized Story Overlay Cards */
+/* Synchronized Story Overlay Cards (sits cleanly below the cup on mobile!) */
 .story-overlay-deck {
   position: relative;
   z-index: 5;
+  flex: 1;
+  align-content: center;
   width: 100%;
   max-width: 76rem;
   margin: 0 auto;
-  padding: 0 max(1rem, env(safe-area-inset-left, 0px))
-    calc(4.65rem + env(safe-area-inset-bottom, 0px))
-    max(1rem, env(safe-area-inset-left, 0px));
+  padding: 0.25rem max(1rem, env(safe-area-inset-left, 0px)) 0;
   display: grid;
 }
 
 @media (min-width: 52rem) {
-  .story-overlay-deck {
-    padding-bottom: 3rem;
+  .pour-sticky-stage {
+    justify-content: flex-end;
+    padding-top: 0;
+    padding-bottom: 0;
   }
+
+  .cup-canvas-wrap {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    box-shadow: none;
+  }
+
+  .stage-vignette {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(16, 10, 7, 0.52) 0%,
+        rgba(16, 10, 7, 0.04) 24%,
+        rgba(16, 10, 7, 0.12) 52%,
+        rgba(14, 9, 6, 0.78) 78%,
+        rgba(14, 9, 6, 0.95) 100%
+      ),
+      radial-gradient(
+        circle at 56% 44%,
+        rgba(20, 13, 9, 0) 35%,
+        rgba(14, 9, 6, 0.4) 100%
+      );
+  }
+
+  .stage-top-hud {
+    position: absolute;
+    top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 0.75rem);
+    left: max(1.5rem, env(safe-area-inset-left, 0px));
+    right: max(1.5rem, env(safe-area-inset-right, 0px));
+    width: auto;
+    margin: 0 auto;
+    padding: 0;
+  }
+
+  .story-overlay-deck {
+    flex: none;
+    padding: 0 1.5rem 3rem;
+  }
+
   .cup-gauge {
+    position: absolute;
+    width: auto;
+    margin: 0;
     left: auto;
     right: 2rem;
     top: 50%;
@@ -633,21 +674,24 @@ button {
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(250, 243, 232, 0.16);
   }
-  .cup-gauge-icon {
-    display: grid;
-    place-items: center;
+
+  .cup-gauge-icon svg {
+    width: 1.35rem;
+    height: 1.35rem;
   }
+
   .gauge-track {
     flex: none;
-    max-width: none;
     width: 6px;
     height: 9rem;
   }
+
   .gauge-fill {
     background: linear-gradient(180deg, #fde68a 0%, var(--color-amber-bright) 45%, var(--color-copper) 100%);
     transform-origin: 50% 100%;
     transform: scaleY(var(--cup-fill-ratio, 0.12));
   }
+
   .gauge-readout {
     flex-direction: column;
     align-items: center;
