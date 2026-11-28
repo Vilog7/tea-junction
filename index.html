@@ -6,11 +6,10 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <meta name="theme-color" content="#160f0b" />
-  <meta name="description" content="Tea Junction Café — Heirloom kettle-brewed chai, single-estate Indian teas, velvety micro-foam tea lattes, and warm neighborhood hospitality." />
-  <title>Tea Junction Café — Brewed Slow, Poured Warm</title>
+  <meta name="theme-color" content="#150f0b" />
+  <meta name="description" content="Tea Junction — Estate loose-leaf teas, kettle-simmered chai, steamed farm milk, and morning bakehouse plates in Indiranagar." />
+  <title>Tea Junction — Kettle &amp; Bakehouse</title>
 
-  <!-- Preload first video frame for instant Largest Contentful Paint -->
   <link
     rel="preload"
     as="image"
@@ -18,417 +17,240 @@
     fetchpriority="high"
   />
 
-  <!-- Google Fonts: Editorial Serif + Clean Humanist Sans + Craft Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400;1,600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
 
-  <link rel="stylesheet" href="styles.css?v=20261128-mobilefix" />
+  <link rel="stylesheet" href="styles.css?v=20261128-editorial" />
 </head>
 <body>
-  <!-- Native CSS Scroll-Driven Top Progress Line -->
-  <div class="page-scroll-bar" aria-hidden="true"></div>
-
-  <!-- Top Navigation Header -->
+  <!-- Minimalist Editorial Header -->
   <header class="site-header" id="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand" aria-label="Tea Junction Café Home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 12h14v5a7 7 0 0 1-14 0v-5Z" />
-            <path d="M19 13h2.5a2.5 2.5 0 0 1 0 5H19" />
-            <path d="M9 8c0-1.5 1.5-2 1.5-3.5" />
-            <path d="M13 8c0-1.5 1.5-2 1.5-3.5" />
-            <path d="M4 23h16" />
-          </svg>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name">Tea Junction</span>
-          <span class="brand-sub">ESTATE KETTLE CAFÉ</span>
-        </span>
-      </a>
+      <a href="#top" class="wordmark">Tea Junction</a>
 
-      <nav class="desktop-nav" aria-label="Primary">
-        <a href="#pour-experience">The Pour</a>
-        <a href="#craft">Our Craft</a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#journal">Story</a>
         <a href="#menu">Menu</a>
-        <a href="#visit">Visit &amp; Hours</a>
-      </nav>
-
-      <div class="header-actions">
+        <a href="#visit">Visit</a>
         <button
           type="button"
-          class="tray-trigger"
+          class="order-link"
           id="open-tray-btn"
-          aria-label="Open Tasting Tray order summary"
+          aria-label="Open counter pickup order"
         >
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-            <path d="M3 6h18" />
-            <path d="M16 10a4 4 0 0 1-8 0" />
-          </svg>
-          <span class="tray-label">Tray</span>
-          <span class="tray-badge" id="tray-count" aria-live="polite">0</span>
+          Order (<span id="tray-count" aria-live="polite">0</span>)
         </button>
-
-        <button
-          type="button"
-          class="btn-reserve-sm"
-          id="open-reserve-btn"
-        >
-          Reserve Table
-        </button>
-
-        <button
-          type="button"
-          class="icon-button mobile-menu-btn"
-          id="mobile-menu-btn"
-          aria-label="Toggle navigation menu"
-          aria-expanded="false"
-          aria-controls="mobile-drawer"
-        >
-          <svg class="menu-icon-bars" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M4 7h16M4 12h16M4 17h16" />
-          </svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Mobile Navigation Drawer -->
-    <div class="mobile-drawer" id="mobile-drawer" hidden>
-      <nav aria-label="Mobile Primary" class="mobile-nav-links">
-        <a href="#pour-experience" class="mobile-link">01 — Watch The Pour</a>
-        <a href="#craft" class="mobile-link">02 — Kettle &amp; Leaf Craft</a>
-        <a href="#menu" class="mobile-link">03 — Café Menu &amp; Pairings</a>
-        <a href="#visit" class="mobile-link">04 — Location &amp; Hours</a>
       </nav>
-      <div class="mobile-drawer-meta">
-        <p class="status-pill"><span class="status-dot" aria-hidden="true"></span> Open Daily · 7:00 AM – 10:30 PM</p>
-        <button type="button" class="btn-primary full-width" id="mobile-reserve-btn">Book a Cozy Corner</button>
-      </div>
     </div>
   </header>
 
   <main id="top">
     <!-- =====================================================
-         HERO + SCROLL-SCRUBBED 300-FRAME CUP FILLING STAGE
+         SEAMLESS FULL-BLEED 300-FRAME POUR HERO
          ===================================================== -->
-    <section class="pour-scrolly" id="pour-experience" aria-label="Interactive cup-filling story">
-      <!-- Sticky Viewport Stage -->
+    <section class="pour-scrolly" id="pour-experience" aria-label="The morning pour">
       <div class="pour-sticky-stage">
-        <!-- Top Stage Telemetry / Frame Loader + Mobile Cup Gauge -->
-        <div class="stage-top-hud">
-          <div class="brew-phase-pill" id="brew-phase-pill">
-            <span class="phase-dot" aria-hidden="true"></span>
-            <span id="phase-name">01 · Estate Decoction</span>
-          </div>
+        <canvas
+          id="cup-canvas"
+          width="1280"
+          height="720"
+          role="img"
+          aria-label="Seasoned kettle pouring dark Assam tea decoction into a white ceramic cup on mango wood, followed by steamed farm milk forming rosetta art."
+        ></canvas>
 
-          <div class="loader-pill" id="loader-pill" aria-live="polite">
-            <span class="loader-ring" id="loader-ring" aria-hidden="true"></span>
-            <span id="loader-text">Steeping frames…</span>
-          </div>
-        </div>
-
-        <!-- Dedicated Cup Visual Stage (16:9 full-frame uncropped on mobile, full-bleed on desktop) -->
-        <div class="cup-canvas-wrap">
-          <canvas
-            id="cup-canvas"
-            width="1280"
-            height="720"
-            role="img"
-            aria-label="Heirloom kettle pouring rich tea decoction into a ceramic cup on mango wood, followed by velvety steamed milk forming latte art as you scroll."
-          ></canvas>
-          <div class="stage-vignette" aria-hidden="true"></div>
-        </div>
-
-        <!-- Cup-Fill Gauge (Sleek inline bar below video on mobile, vertical side gauge on desktop) -->
-        <aside class="cup-gauge" aria-label="Cup fill level">
-          <div class="cup-gauge-icon" aria-hidden="true">
-            <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
-              <path d="M6 9h15v9a7.5 7.5 0 0 1-15 0V9Z" stroke="currentColor" stroke-width="1.8" />
-              <path d="M21 11h2.5a3 3 0 0 1 0 6H21" stroke="currentColor" stroke-width="1.8" />
-            </svg>
-          </div>
-          <div class="gauge-track" aria-hidden="true">
-            <div class="gauge-fill" id="gauge-fill"></div>
-          </div>
-          <div class="gauge-readout">
-            <span class="gauge-pct" id="gauge-pct">12%</span>
-            <span class="gauge-caption">CUP FULL</span>
-          </div>
-        </aside>
-
-        <!-- Story Cards Synchronized to Cup Fill Progress -->
+        <!-- Quiet Editorial Captions Synchronized to the Pour -->
         <div class="story-overlay-deck" id="story-deck">
-          <!-- Step 0: Opening Hero -->
           <article class="story-card is-active" data-step="0">
-            <p class="eyebrow">TEA JUNCTION CAFÉ · EST. 2018</p>
-            <h1>Every great conversation begins with a <em>slow pour</em>.</h1>
+            <p class="chapter-numeral">I &mdash; Morning Kettle</p>
+            <h1>Brewed slow,<br /><em>poured warm.</em></h1>
             <p class="story-lead">
-              Scroll gently to fill your cup — from single-estate Assam decoction in our weathered kettle to silky micro-foam rosetta art.
+              Second-flush Upper Assam leaves simmered in seasoned pewter kettles with hand-crushed green cardamom.
             </p>
-            <div class="scroll-cue" aria-hidden="true">
-              <span class="scroll-mouse"><span class="scroll-wheel"></span></span>
-              <span>Scroll to fill the cup</span>
-            </div>
+            <p class="quiet-cue" aria-hidden="true">
+              <span class="cue-line"></span>
+              Scroll to pour
+            </p>
           </article>
 
-          <!-- Step 1: Kettle Pour & Spice Bloom -->
           <article class="story-card" data-step="1">
-            <p class="eyebrow">35% FILLED · THE DECOCTION</p>
-            <h2>Heirloom Kettles &amp; Whole Crushed Spices</h2>
+            <p class="chapter-numeral">II &mdash; Whole Spice</p>
+            <h2>Nothing syruped.<br /><em>Nothing rushed.</em></h2>
             <p class="story-lead">
-              Second-flush Assam and misty Nilgiri leaves simmer slowly with hand-pounded Malabar cardamom, Ceylon cinnamon, and ginger root.
+              Every twenty minutes a fresh batch comes off the flame—deep amber liquor fragrant with Wayanad pods and fresh ginger root.
             </p>
-            <div class="telemetry-chips">
-              <span>94°C Kettle Temp</span>
-              <span>4m 30s Steep</span>
-            </div>
           </article>
 
-          <!-- Step 2: Steamed Milk Cascade -->
           <article class="story-card" data-step="2">
-            <p class="eyebrow">70% FILLED · VELVET INFUSION</p>
-            <h2>Folded with Cloud-Soft A2 Milk</h2>
+            <p class="chapter-numeral">III &mdash; Steamed Milk</p>
+            <h2>Folded by hand<br /><em>at sixty-five degrees.</em></h2>
             <p class="story-lead">
-              Never boiled flat — we aerate farm-fresh milk to a glossy micro-foam at 65°C, lifting bold amber tannins into golden caramel harmony.
+              Farm-fresh A2 milk textured gently to preserve natural sweetness, lifting brisk tannins into velvet warmth.
             </p>
-            <div class="telemetry-chips">
-              <span>65°C Sweet Spot</span>
-              <span>Single-Origin Dairy &amp; Oat</span>
-            </div>
           </article>
 
-          <!-- Step 3: Full Cup & Rosetta Finish -->
           <article class="story-card" data-step="3">
-            <p class="eyebrow">100% FILLED · READY TO SERVE</p>
-            <h2>Your Cup is Full. Pull Up a Chair.</h2>
+            <p class="chapter-numeral">IV &mdash; At the Table</p>
+            <h2>Your cup is full.<br /><em>Stay a while.</em></h2>
             <p class="story-lead">
-              Crowned with signature rosetta foam and served warm on handcrafted mango wood. Taste the junction where heritage chai meets third-wave craft.
+              Served on mango wood in our sunlit Banyan Lane courtyard, daily from seven in the morning.
             </p>
-            <div class="hero-cta-row">
-              <a href="#menu" class="btn-primary">Explore Our Brews</a>
-              <button type="button" class="btn-ghost" data-open-reserve>Book a Table</button>
+            <div class="hero-links">
+              <a href="#menu" class="btn-editorial-light">Explore the Menu</a>
+              <button type="button" class="link-underlined" data-open-reserve>Reserve a Table</button>
             </div>
           </article>
         </div>
-      </div>
 
-      <!-- Invisible Scroll Track Markers Driving the 480dvh Pour -->
-      <div class="pour-scroll-spacers" aria-hidden="true">
-        <div class="scroll-segment" data-segment="0"></div>
-        <div class="scroll-segment" data-segment="1"></div>
-        <div class="scroll-segment" data-segment="2"></div>
-        <div class="scroll-segment" data-segment="3"></div>
-      </div>
-    </section>
-
-    <!-- =====================================================
-         CRAFT & PHILOSOPHY SECTION (BENTO)
-         ===================================================== -->
-    <section class="section craft-section" id="craft">
-      <div class="container">
-        <div class="section-header">
-          <p class="eyebrow">WHY TEA JUNCTION</p>
-          <h2>Where Heritage Chai Meets Artisan Bar Craft</h2>
-          <p class="section-sub">
-            Inspired by iconic railway tea junctions and sunlit botanical courtyards, we treat humble tea leaves with the reverence of a specialty roastery.
-          </p>
-        </div>
-
-        <div class="craft-bento">
-          <article class="bento-card bento-featured">
-            <div class="bento-badge">DIRECT GARDEN SOURCING</div>
-            <h3>Three Terroirs, Harvested at Peak Flush</h3>
-            <p>
-              We partner directly with small-holder gardens in Upper Assam for malty depth, Darjeeling hills for muscatel aromatics, and Wayanad spice farms for fragrant green pods harvested just before dawn.
-            </p>
-            <ul class="stat-row">
-              <li>
-                <strong>14+</strong>
-                <span>Small-batch loose blends</span>
-              </li>
-              <li>
-                <strong>100%</strong>
-                <span>Whole spices, zero syrups</span>
-              </li>
-              <li>
-                <strong>Fresh</strong>
-                <span>Kettle batches every 20 mins</span>
-              </li>
-            </ul>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M12 2v4M8 4v2M16 4v2" />
-                <path d="M5 10h12a4 4 0 0 1 0 8h-1" />
-                <path d="M5 10v5a6 6 0 0 0 12 0v-5" />
-                <path d="M3 21h14" />
-              </svg>
-            </div>
-            <h3>The Two-Vessel Ritual</h3>
-            <p>
-              First, our seasoned aluminum kettle extracts deep amber liquor. Second, a barista pitcher folds micro-textured milk for latte-grade silkiness.
-            </p>
-          </article>
-
-          <article class="bento-card">
-            <div class="bento-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z" />
-                <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12" />
-              </svg>
-            </div>
-            <h3>Sunlit Wood &amp; Greenery</h3>
-            <p>
-              Designed for unhurried mornings and rainy afternoons — warm acacia tables, acoustic indie vinyl, and power outlets tucked under cozy booths.
-            </p>
-          </article>
+        <!-- Subtle 2px Hairline Pour Progress along Bottom Edge -->
+        <div class="pour-hairline" aria-hidden="true">
+          <div class="pour-hairline-fill" id="pour-hairline-fill"></div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         INTERACTIVE CAFÉ MENU SECTION
+         EDITORIAL PRINT JOURNAL SPREAD (CRAFT & HOUSE STORY)
          ===================================================== -->
-    <section class="section menu-section" id="menu">
+    <section class="paper-section journal-section" id="journal">
       <div class="container">
-        <div class="section-header split-header">
+        <div class="journal-grid">
+          <div class="journal-prose">
+            <p class="section-index">01 / The House</p>
+            <h2>Good tea asks only for unhurried water, whole spice, and a quiet table.</h2>
+            <p>
+              Tea Junction began as a small neighborhood counter built around two vessels: a weathered heavy-gauge kettle for extracting brisk, malty single-garden leaves, and a barista pitcher for folding silky micro-foam without scorching the milk.
+            </p>
+            <p>
+              We source seasonal harvests directly from family-run estates across Upper Assam, Darjeeling, and the Nilgiri hills—paired with warm cultured-butter brioche and flaky bakehouse pastries baked in-house each morning.
+            </p>
+          </div>
+
+          <div class="journal-plates">
+            <figure class="editorial-plate">
+              <img
+                src="Kettle_filling_cup_video_generation_8e62fe2a-ezgif-split/ezgif-frame-015.jpg"
+                alt="Heirloom kettle pouring dark amber Assam decoction into a ceramic cup"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>
+                <span>Fig. 01</span>
+                First pour — Upper Assam second-flush decoction off the morning flame.
+              </figcaption>
+            </figure>
+
+            <figure class="editorial-plate plate-offset">
+              <img
+                src="Kettle_filling_cup_video_generation_8e62fe2a-ezgif-split/ezgif-frame-240.jpg"
+                alt="Steamed farm milk swirling rosetta rings into spiced tea"
+                width="1280"
+                height="720"
+                loading="lazy"
+              />
+              <figcaption>
+                <span>Fig. 02</span>
+                Second vessel — Aerated whole milk folded into spiced concentrate.
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         CLASSIC PRINTED CAFÉ MENU
+         ===================================================== -->
+    <section class="paper-section menu-section" id="menu">
+      <div class="container">
+        <div class="menu-header">
           <div>
-            <p class="eyebrow">FROM KETTLE &amp; BAKEHOUSE</p>
-            <h2>Today’s Pour List</h2>
+            <p class="section-index">02 / Daily Pour &amp; Bakehouse</p>
+            <h2>Kettle &amp; Counter Menu</h2>
           </div>
-          <div class="filter-tabs" role="tablist" aria-label="Menu categories">
-            <button type="button" role="tab" aria-selected="true" class="filter-chip is-active" data-category="all">All Offerings</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-chip" data-category="latte">Tea Lattes &amp; Chai</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-chip" data-category="estate">Pure Estate Pots</button>
-            <button type="button" role="tab" aria-selected="false" class="filter-chip" data-category="bites">Warm Pairings</button>
+
+          <div class="filter-tabs" role="tablist" aria-label="Menu sections">
+            <button type="button" role="tab" aria-selected="true" class="filter-tab is-active" data-category="all">All</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="latte">Chai &amp; Tea Lattes</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="estate">Estate Loose Leaf</button>
+            <button type="button" role="tab" aria-selected="false" class="filter-tab" data-category="bites">Bakehouse</button>
           </div>
         </div>
 
-        <div class="menu-grid-container">
-          <div class="menu-grid" id="menu-grid">
-            <!-- Populated & hydrated cleanly by app.js with semantic markup -->
+        <div class="menu-sheet-wrap">
+          <div class="menu-list" id="menu-grid">
+            <!-- Populated cleanly by app.js -->
           </div>
         </div>
-      </div>
-    </section>
 
-    <!-- =====================================================
-         BREWING NOTES / TASTING FLIGHT BANNER
-         ===================================================== -->
-    <section class="section tasting-banner">
-      <div class="container">
-        <div class="tasting-card">
-          <div class="tasting-copy">
-            <p class="eyebrow">WEEKEND EXPERIENCE</p>
-            <h2>The Junction Tasting Flight</h2>
+        <!-- Understated Weekend Tasting Flight Footnote -->
+        <div class="flight-note">
+          <div class="flight-note-copy">
+            <p class="section-index">Weekend Pouring · Fri – Sun, 9 am to 7 pm</p>
+            <h3>The Three-Cup Tasting Flight</h3>
             <p>
-              Can’t pick a single brew? Sample three 120ml pours side-by-side — Smoky Kullad Masala, Saffron Pistachio Tea Latte, and First-Flush Darjeeling Gold — paired with warm cardamom shortbread.
+              Three 120 ml pours served side by side—<em>Kettle Masala, Caramelized Jaggery Latte,</em> and <em>Margaret’s Hope First-Flush</em>—with warm brown-butter cardamom shortbread.
             </p>
-            <div class="tasting-meta">
-              <span class="price-highlight">₹340 / Flight for One</span>
-              <span>Available Fri–Sun · 9 AM to 7 PM</span>
-            </div>
-            <button
-              type="button"
-              class="btn-primary"
-              data-quick-add="flight"
-            >
-              Add Tasting Flight to Tray
+          </div>
+          <div class="flight-note-action">
+            <span class="flight-price">₹340</span>
+            <button type="button" class="btn-editorial-dark" data-quick-add="flight">
+              Add Flight to Order
             </button>
           </div>
-
-          <div class="tasting-visual">
-            <img
-              src="Kettle_filling_cup_video_generation_8e62fe2a-ezgif-split/ezgif-frame-300.jpg"
-              alt="Finished signature Tea Junction rosetta cup resting on rustic wooden board"
-              width="1280"
-              height="720"
-              loading="lazy"
-            />
-            <div class="visual-caption">
-              <span>Signature Rosetta Pour · Frame 300</span>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
     <!-- =====================================================
-         VISIT US, HOURS & LOCATION SECTION
+         HOURS, COURTYARD ADDRESS & RESERVATIONS
          ===================================================== -->
-    <section class="section visit-section" id="visit">
+    <section class="paper-section visit-section" id="visit">
       <div class="container">
-        <div class="visit-grid">
-          <div class="visit-info">
-            <p class="eyebrow">FIND YOUR CORNER</p>
-            <h2>Visit Tea Junction Café</h2>
-            <p class="visit-intro">
-              Follow the aroma of crushed green cardamom and toasted brioche just off the leafy avenue. Walk-ins are always welcome; reserve ahead for groups or quiet study booths.
+        <div class="visit-layout">
+          <div class="visit-heading">
+            <p class="section-index">03 / Visit</p>
+            <h2>Find a Quiet Corner on Banyan Lane.</h2>
+            <p class="visit-lead">
+              Walk-ins are always welcome at the communal mango-wood table and garden patio. For unhurried mornings or groups of four, we’re glad to hold a window booth.
             </p>
-
-            <div class="info-cards">
-              <div class="info-block">
-                <h3>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10" />
-                    <polyline points="12 6 12 12 16 14" />
-                  </svg>
-                  Brewing Hours
-                </h3>
-                <dl class="hours-list">
-                  <div>
-                    <dt>Monday – Thursday</dt>
-                    <dd>7:00 AM – 10:00 PM</dd>
-                  </div>
-                  <div>
-                    <dt>Friday – Saturday</dt>
-                    <dd>7:00 AM – 11:00 PM</dd>
-                  </div>
-                  <div>
-                    <dt>Sunday Slow Mornings</dt>
-                    <dd>7:30 AM – 10:00 PM</dd>
-                  </div>
-                </dl>
-              </div>
-
-              <div class="info-block">
-                <h3>
-                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-                    <circle cx="12" cy="10" r="3" />
-                  </svg>
-                  Courtyard Address
-                </h3>
-                <p>42 Banyan Tree Lane, Heritage Quarter<br />Indiranagar, Bengaluru 560038</p>
-                <p class="muted-note">2 min walk from Metro Gate B · Bicycle &amp; Valet Parking</p>
-                <div class="amenity-tags">
-                  <span>High-Speed Wi-Fi</span>
-                  <span>Pet-Friendly Patio</span>
-                  <span>Oat &amp; Almond Milk</span>
-                </div>
-              </div>
+            <div class="visit-actions">
+              <button type="button" class="btn-editorial-dark" data-open-reserve>Reserve a Table</button>
+              <a href="tel:+918041239876" class="link-ink">+91 80 4123 9876</a>
             </div>
           </div>
 
-          <div class="visit-card-cta">
-            <div class="junction-ticket">
-              <div class="ticket-header">
-                <span>PLATFORM NO. 04</span>
-                <span>DAILY KETTLE</span>
-              </div>
-              <h3>Skip the Morning Queue</h3>
-              <p>Pre-order your kettle brew for express counter pickup, or hold a sunlit window table before you arrive.</p>
-              <div class="ticket-actions">
-                <button type="button" class="btn-primary full-width" data-open-reserve>Reserve a Window Table</button>
-                <a href="tel:+918041239876" class="btn-outline full-width">Call Café · +91 80 4123 9876</a>
-              </div>
+          <div class="visit-details">
+            <div class="detail-column">
+              <h3>Hours</h3>
+              <dl class="editorial-hours">
+                <div>
+                  <dt>Monday – Thursday</dt>
+                  <dd>7:00 am – 10:00 pm</dd>
+                </div>
+                <div>
+                  <dt>Friday – Saturday</dt>
+                  <dd>7:00 am – 11:00 pm</dd>
+                </div>
+                <div>
+                  <dt>Sunday</dt>
+                  <dd>7:30 am – 10:00 pm</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="detail-column">
+              <h3>Location</h3>
+              <address class="editorial-address">
+                42 Banyan Tree Lane<br />
+                12th Main, Indiranagar<br />
+                Bengaluru 560038
+              </address>
+              <p class="detail-note">Two minutes from Indiranagar Metro · Shaded courtyard seating · Oat &amp; almond milk available</p>
             </div>
           </div>
         </div>
@@ -436,84 +258,50 @@
     </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <span class="brand-name">Tea Junction Café</span>
-        <p>Steeped slow in heirloom kettles. Crafted for unhurried human connection.</p>
-      </div>
-      <div class="footer-links">
-        <a href="#pour-experience">Back to Top Pour</a>
-        <a href="#menu">Menu</a>
-        <a href="#visit">Hours &amp; Map</a>
-      </div>
-      <p class="footer-copy">© 2026 Tea Junction Café. Brewed fresh one cup at a time.</p>
+    <div class="container footer-row">
+      <span class="footer-wordmark">Tea Junction</span>
+      <p>Brewed fresh in small kettles · Bengaluru</p>
+      <a href="#top" class="back-top-link">Back to top &uarr;</a>
     </div>
   </footer>
 
-  <!-- Mobile Sticky Bottom Bar (Safe-Area Padded) -->
-  <div class="mobile-bottom-bar" id="mobile-bottom-bar">
-    <a href="#menu" class="bottom-bar-link">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <path d="M5 11h12v5a6 6 0 0 1-12 0v-5Z" />
-        <path d="M17 12h2a2 2 0 0 1 0 4h-2" />
-      </svg>
-      <span>Menu</span>
-    </a>
-    <button type="button" class="bottom-bar-primary" id="mobile-bar-tray-btn">
-      <span>Tasting Tray</span>
-      <span class="bottom-pill-count" id="mobile-tray-count">0</span>
-    </button>
-    <button type="button" class="bottom-bar-link" data-open-reserve>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-        <rect x="3" y="4" width="18" height="18" rx="2" />
-        <path d="M16 2v4M8 2v4M3 10h18" />
-      </svg>
-      <span>Reserve</span>
-    </button>
-  </div>
-
   <!-- =====================================================
-       TASTING TRAY (PRE-ORDER DRAWER DIALOG)
+       COUNTER PICKUP ORDER DIALOG
        ===================================================== -->
-  <dialog class="modal-dialog tray-dialog" id="tray-dialog" aria-labelledby="tray-dialog-title">
+  <dialog class="modal-dialog" id="tray-dialog" aria-labelledby="tray-dialog-title">
     <div class="dialog-panel">
       <div class="dialog-header">
         <div>
-          <p class="eyebrow">EXPRESS COUNTER PICKUP</p>
-          <h2 id="tray-dialog-title">Your Tasting Tray</h2>
+          <p class="section-index">Counter Pickup</p>
+          <h2 id="tray-dialog-title">Your Order</h2>
         </div>
-        <button type="button" class="icon-button dialog-close" data-close-dialog="tray-dialog" aria-label="Close Tasting Tray">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+        <button type="button" class="dialog-close" data-close-dialog="tray-dialog" aria-label="Close order dialog">
+          Close
         </button>
       </div>
 
-      <div class="tray-items" id="tray-items-list">
-        <!-- Populated dynamically -->
-      </div>
+      <div class="tray-items" id="tray-items-list"></div>
 
       <form class="tray-checkout" id="tray-checkout-form">
         <div class="tray-total-row">
-          <span>Estimated Total</span>
+          <span>Total</span>
           <strong id="tray-total">₹0</strong>
         </div>
         <div class="field-group">
-          <label for="pickup-name">Name for your cup</label>
-          <input type="text" id="pickup-name" name="pickupName" required autocomplete="name" placeholder="e.g., Aarav" />
+          <label for="pickup-name">Your Name</label>
+          <input type="text" id="pickup-name" name="pickupName" required autocomplete="name" placeholder="Name for the cup" />
         </div>
         <div class="field-group">
-          <label for="pickup-milk">Preferred Milk Base</label>
+          <label for="pickup-milk">Milk Preference</label>
           <select id="pickup-milk" name="pickupMilk">
-            <option value="A2 Whole Milk">Farm-Fresh A2 Whole Milk (Standard)</option>
-            <option value="Barista Oat Milk">Barista Oat Milk (+₹30)</option>
-            <option value="Roasted Almond Milk">Almond Milk (+₹30)</option>
-            <option value="Black / No Milk">Pure Black Infusion (No Milk)</option>
+            <option value="A2 Whole Milk">Farm-Fresh A2 Whole Milk</option>
+            <option value="Barista Oat Milk">Oat Milk (+₹30)</option>
+            <option value="Almond Milk">Almond Milk (+₹30)</option>
+            <option value="Black / No Milk">Black Infusion (No Milk)</option>
           </select>
         </div>
-        <button type="submit" class="btn-primary full-width" id="place-order-btn">Send to Kettle Bar</button>
+        <button type="submit" class="btn-editorial-dark full-width" id="place-order-btn">Place Pickup Order</button>
         <p class="form-feedback" id="tray-feedback" role="status" aria-live="polite"></p>
       </form>
     </div>
@@ -526,51 +314,49 @@
     <div class="dialog-panel">
       <div class="dialog-header">
         <div>
-          <p class="eyebrow">TEA JUNCTION COURTYARD</p>
-          <h2 id="reserve-dialog-title">Reserve a Cozy Table</h2>
+          <p class="section-index">Banyan Lane Courtyard</p>
+          <h2 id="reserve-dialog-title">Reserve a Table</h2>
         </div>
-        <button type="button" class="icon-button dialog-close" data-close-dialog="reserve-dialog" aria-label="Close reservation dialog">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+        <button type="button" class="dialog-close" data-close-dialog="reserve-dialog" aria-label="Close reservation dialog">
+          Close
         </button>
       </div>
 
       <form class="reserve-form" id="reserve-form">
         <div class="field-group">
-          <label for="guest-name">Your Name</label>
+          <label for="guest-name">Guest Name</label>
           <input type="text" id="guest-name" name="guestName" required autocomplete="name" placeholder="Full name" />
         </div>
         <div class="field-row">
           <div class="field-group">
-            <label for="guest-count">Guests</label>
+            <label for="guest-count">Party Size</label>
             <select id="guest-count" name="guestCount">
-              <option value="2 Guests">2 Guests (Window Nook)</option>
-              <option value="1 Guest">1 Guest (Reading Bar)</option>
-              <option value="4 Guests">3–4 Guests (Mango-Wood Booth)</option>
-              <option value="6 Guests">5–6 Guests (Garden Table)</option>
+              <option value="2 Guests">2 Guests</option>
+              <option value="1 Guest">1 Guest</option>
+              <option value="3–4 Guests">3–4 Guests</option>
+              <option value="5–6 Guests">5–6 Guests</option>
             </select>
           </div>
           <div class="field-group">
-            <label for="visit-time">Preferred Time</label>
+            <label for="visit-time">Time</label>
             <select id="visit-time" name="visitTime">
-              <option value="Morning Pour (8:30 AM)">Morning Pour · 8:30 AM</option>
-              <option value="Brunch Steep (11:00 AM)">Brunch Steep · 11:00 AM</option>
-              <option value="Afternoon Chai (4:30 PM)" selected>Afternoon Chai · 4:30 PM</option>
-              <option value="Evening Unwind (7:30 PM)">Evening Unwind · 7:30 PM</option>
+              <option value="8:30 am">Morning · 8:30 am</option>
+              <option value="11:00 am">Late Morning · 11:00 am</option>
+              <option value="4:30 pm" selected>Afternoon Chai · 4:30 pm</option>
+              <option value="7:30 pm">Evening · 7:30 pm</option>
             </select>
           </div>
         </div>
         <div class="field-group">
-          <label for="guest-phone">Mobile Number (for SMS confirmation)</label>
+          <label for="guest-phone">Phone Number</label>
           <input type="tel" id="guest-phone" name="guestPhone" required autocomplete="tel" placeholder="+91 98765 43210" />
         </div>
-        <button type="submit" class="btn-primary full-width">Confirm Table Hold</button>
+        <button type="submit" class="btn-editorial-dark full-width">Confirm Reservation</button>
         <p class="form-feedback" id="reserve-feedback" role="status" aria-live="polite"></p>
       </form>
     </div>
   </dialog>
 
-  <script src="app.js?v=20261128-mobilefix" defer></script>
+  <script src="app.js?v=20261128-editorial" defer></script>
 </body>
 </html>

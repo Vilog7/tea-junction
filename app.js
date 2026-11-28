@@ -1,5 +1,5 @@
 /**
- * Tea Junction Café — Ultra-Smooth 300-Frame Scroll Cup Scrubber & Interactive Café UI
+ * Tea Junction — Seamless Cinema Frame Scrubber & Editorial Menu
  */
 (() => {
   'use strict';
@@ -9,32 +9,33 @@
   const SOURCE_WIDTH = 1280;
   const SOURCE_HEIGHT = 720;
 
-  // DOM Elements
   const canvas = document.getElementById('cup-canvas');
   const ctx = canvas ? canvas.getContext('2d', { alpha: false }) : null;
   const pourSection = document.getElementById('pour-experience');
   const siteHeader = document.getElementById('site-header');
-  const gaugeFill = document.getElementById('gauge-fill');
-  const gaugePct = document.getElementById('gauge-pct');
-  const phaseNameEl = document.getElementById('phase-name');
-  const loaderPill = document.getElementById('loader-pill');
-  const loaderText = document.getElementById('loader-text');
+  const hairlineFill = document.getElementById('pour-hairline-fill');
   const storyCards = Array.from(document.querySelectorAll('.story-card'));
 
-  // Accessibility & Device Preferences
   const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
   const coarsePointerQuery = window.matchMedia('(pointer: coarse)');
+
+  // Offscreen buffers for ultra-fast mobile ambient blur & seamless alpha-feathered cup stage
+  const blurBuffer = document.createElement('canvas');
+  blurBuffer.width = 48;
+  blurBuffer.height = 84;
+  const blurCtx = blurBuffer.getContext('2d');
+
+  const stageBuffer = document.createElement('canvas');
+  const stageCtx = stageBuffer.getContext('2d');
 
   // =========================================================
   // 1. TWO-PHASE PROGRESSIVE FRAME PRELOADER
   // =========================================================
   const frames = new Array(TOTAL_FRAMES + 1).fill(null);
-  let loadedCount = 0;
-  let lastRenderedIndex = -1;
+  let lastRenderedKey = '';
 
   function frameUrl(index) {
-    const padded = String(index).padStart(3, '0');
-    return `${FRAME_DIR}/ezgif-frame-${padded}.jpg`;
+    return `${FRAME_DIR}/ezgif-frame-${String(index).padStart(3, '0')}.jpg`;
   }
 
   function loadSingleFrame(index) {
@@ -45,20 +46,16 @@
       img.decoding = 'async';
       img.src = frameUrl(index);
 
-      const finalize = () => {
-        if (!frames[index]) {
-          frames[index] = img;
-          loadedCount += 1;
-          updateLoaderUI();
-        }
+      const done = () => {
+        if (!frames[index]) frames[index] = img;
         resolve(img);
       };
 
       img.onload = () => {
         if (typeof img.decode === 'function') {
-          img.decode().then(finalize).catch(finalize);
+          img.decode().then(done).catch(done);
         } else {
-          finalize();
+          done();
         }
       };
 
@@ -66,18 +63,7 @@
     });
   }
 
-  function updateLoaderUI() {
-    if (!loaderText || !loaderPill) return;
-    const pct = Math.round((loadedCount / TOTAL_FRAMES) * 100);
-    if (loadedCount >= TOTAL_FRAMES) {
-      loaderText.textContent = '300 frames ready';
-      loaderPill.classList.add('is-ready');
-    } else {
-      loaderText.textContent = `Steeping ${pct}%`;
-    }
-  }
-
-  async function runConcurrencyQueue(indices, concurrency) {
+  async function runQueue(indices, concurrency) {
     let cursor = 0;
     const workers = Array.from({ length: concurrency }, async () => {
       while (cursor < indices.length) {
@@ -89,31 +75,27 @@
   }
 
   async function preloadAllFrames() {
-    // Immediate Hero Frame 1 for instant first paint
     await loadSingleFrame(1);
     requestRender(true);
 
-    // Phase 1: Keyframe Stride (every 6th frame = 50 frames across full 0..100% pour)
-    // Makes the entire cup-filling scroll timeline immediately scrubbable!
+    // Stride pass so the full pour is immediately scrubbable
     const keyframes = [];
     for (let i = 1; i <= TOTAL_FRAMES; i += 6) {
       if (!frames[i]) keyframes.push(i);
     }
     if (!frames[TOTAL_FRAMES]) keyframes.push(TOTAL_FRAMES);
-
-    await runConcurrencyQueue(keyframes, 8);
+    await runQueue(keyframes, 8);
     requestRender(true);
 
-    // Phase 2: Fill all remaining intermediate frames for 300-frame silkiness
-    const remaining = [];
+    // Full 300-frame silkiness pass
+    const rest = [];
     for (let i = 1; i <= TOTAL_FRAMES; i += 1) {
-      if (!frames[i]) remaining.push(i);
+      if (!frames[i]) rest.push(i);
     }
-    await runConcurrencyQueue(remaining, 8);
+    await runQueue(rest, 8);
     requestRender(true);
   }
 
-  // Find bracketing already-decoded frames for sub-frame optical blending
   function getBracketingFrames(exactFrame) {
     const baseIdx = Math.max(1, Math.min(TOTAL_FRAMES, Math.floor(exactFrame)));
     const nextIdx = Math.max(1, Math.min(TOTAL_FRAMES, Math.ceil(exactFrame)));
@@ -141,65 +123,136 @@
   }
 
   // =========================================================
-  // 2. RESPONSIVE RETINA CANVAS + MOBILE FOCAL-POINT FRAMING
+  // 2. SEAMLESS MOBILE & DESKTOP CINEMA COMPOSITOR
   // =========================================================
-  let canvasCssWidth = window.innerWidth;
-  let canvasCssHeight = window.innerHeight;
+  let viewWidth = window.innerWidth;
+  let viewHeight = window.innerHeight;
+  let dpr = 1;
 
   function resizeCanvas() {
     if (!canvas || !ctx) return;
     const rect = canvas.parentElement.getBoundingClientRect();
-    canvasCssWidth = rect.width || window.innerWidth;
-    canvasCssHeight = rect.height || window.innerHeight;
+    viewWidth = rect.width || window.innerWidth;
+    viewHeight = rect.height || window.innerHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-    // Cap DPR at 2x so mobile GPUs stay silky-smooth at 60-120fps without memory bloat
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvasCssWidth * dpr);
-    canvas.height = Math.round(canvasCssHeight * dpr);
+    canvas.width = Math.round(viewWidth * dpr);
+    canvas.height = Math.round(viewHeight * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
 
-    lastRenderedIndex = -1;
+    lastRenderedKey = '';
     requestRender(true);
   }
 
-  function drawFrameToStage(img) {
-    if (!ctx || !img) return;
-    const isDesktopFullBleed = window.matchMedia('(min-width: 52rem)').matches;
+  function drawPortraitSeamless(lowerImg, upperImg, blendAlpha, progress) {
+    if (!ctx || !lowerImg) return;
+    const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
 
-    if (!isDesktopFullBleed) {
-      // On mobile/tablet (< 52rem), #cup-canvas sits inside a dedicated 16:9 wrapper,
-      // matching the exact 1280x720 frame aspect ratio so 100% of the cup, handle,
-      // wooden board, pinecones, and pouring kettle are ALWAYS visible with zero crop!
-      ctx.drawImage(img, 0, 0, canvasCssWidth, canvasCssHeight);
-      return;
+    // Step A: Ultra-smooth ambient blurred field derived from the live frame itself
+    // Downsampling into tiny blurBuffer + bilinear upscaling creates a silky atmospheric field on every mobile GPU!
+    if (blurCtx) {
+      const bW = blurBuffer.width;
+      const bH = blurBuffer.height;
+      const coverW = bH * imgRatio;
+      const coverX = (bW - coverW) * 0.56;
+      blurCtx.globalAlpha = 1;
+      blurCtx.drawImage(lowerImg, coverX, 0, coverW, bH);
+      if (upperImg && upperImg !== lowerImg && blendAlpha > 0.02) {
+        blurCtx.globalAlpha = blendAlpha;
+        blurCtx.drawImage(upperImg, coverX, 0, coverW, bH);
+        blurCtx.globalAlpha = 1;
+      }
+      ctx.drawImage(blurBuffer, 0, 0, viewWidth, viewHeight);
     }
 
-    // Desktop (>= 52rem) full-bleed cover with cup-preserving anchor
-    const viewRatio = canvasCssWidth / canvasCssHeight;
-    const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
-    let drawWidth;
-    let drawHeight;
+    // Warm dark-roast wash over the ambient background
+    ctx.fillStyle = 'rgba(18, 12, 8, 0.52)';
+    ctx.fillRect(0, 0, viewWidth, viewHeight);
 
+    // Step B: Dynamic cinema pan-and-scale so 100% of the cup, handle & kettle stay generously framed
+    const scale = 1.32 + 0.12 * progress;
+    const fgW = Math.round(viewWidth * scale);
+    const fgH = Math.round(fgW / imgRatio);
+    const focalX = 0.64 - 0.06 * progress;
+    const offX = Math.round((viewWidth - fgW) * focalX);
+
+    // Keep cup positioned cleanly in upper-middle golden zone, well clear of bottom editorial text
+    const maxTop = Math.max(64, viewHeight * 0.6 - fgH);
+    const offY = Math.round(Math.min(viewHeight * 0.125, maxTop));
+
+    const bufW = Math.round(fgW * dpr);
+    const bufH = Math.round(fgH * dpr);
+    if (stageBuffer.width !== bufW || stageBuffer.height !== bufH) {
+      stageBuffer.width = bufW;
+      stageBuffer.height = bufH;
+    }
+
+    if (stageCtx) {
+      stageCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      stageCtx.globalCompositeOperation = 'source-over';
+      stageCtx.clearRect(0, 0, fgW, fgH);
+      stageCtx.globalAlpha = 1;
+      stageCtx.drawImage(lowerImg, 0, 0, fgW, fgH);
+
+      if (upperImg && upperImg !== lowerImg && blendAlpha > 0.02) {
+        stageCtx.globalAlpha = blendAlpha;
+        stageCtx.drawImage(upperImg, 0, 0, fgW, fgH);
+        stageCtx.globalAlpha = 1;
+      }
+
+      // True alpha-feathered dissolve at top & bottom edges — zero rectangular box border!
+      const topFeather = Math.min(44, fgH * 0.16);
+      const botFeather = Math.min(28, fgH * 0.1);
+      const alphaMask = stageCtx.createLinearGradient(0, 0, 0, fgH);
+      alphaMask.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      alphaMask.addColorStop(topFeather / fgH, 'rgba(0, 0, 0, 1)');
+      alphaMask.addColorStop(1 - botFeather / fgH, 'rgba(0, 0, 0, 1)');
+      alphaMask.addColorStop(1, 'rgba(0, 0, 0, 0)');
+
+      stageCtx.globalCompositeOperation = 'destination-in';
+      stageCtx.fillStyle = alphaMask;
+      stageCtx.fillRect(0, 0, fgW, fgH);
+      stageCtx.globalCompositeOperation = 'source-over';
+
+      ctx.drawImage(stageBuffer, 0, 0, bufW, bufH, offX, offY, fgW, fgH);
+    }
+
+    // Step C: Quiet lower espresso gradient behind the literary caption
+    const textGrad = ctx.createLinearGradient(0, viewHeight * 0.56, 0, viewHeight);
+    textGrad.addColorStop(0, 'rgba(21, 15, 11, 0)');
+    textGrad.addColorStop(0.55, 'rgba(21, 15, 11, 0.72)');
+    textGrad.addColorStop(1, 'rgba(21, 15, 11, 0.96)');
+    ctx.fillStyle = textGrad;
+    ctx.fillRect(0, viewHeight * 0.56, viewWidth, viewHeight * 0.44);
+  }
+
+  function drawLandscapeFullBleed(img) {
+    if (!ctx || !img) return;
+    const viewRatio = viewWidth / viewHeight;
+    const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
+
+    let drawW;
+    let drawH;
     if (viewRatio > imgRatio) {
-      drawWidth = canvasCssWidth;
-      drawHeight = canvasCssWidth / imgRatio;
+      drawW = viewWidth;
+      drawH = viewWidth / imgRatio;
     } else {
-      drawHeight = canvasCssHeight;
-      drawWidth = canvasCssHeight * imgRatio;
+      drawH = viewHeight;
+      drawW = viewHeight * imgRatio;
     }
 
     const focalX = 0.54;
     const focalY = viewRatio > imgRatio ? 0.66 : 0.52;
-    const offsetX = (canvasCssWidth - drawWidth) * focalX;
-    const offsetY = (canvasCssHeight - drawHeight) * focalY;
+    const offX = (viewWidth - drawW) * focalX;
+    const offY = (viewHeight - drawH) * focalY;
 
-    ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+    ctx.drawImage(img, offX, offY, drawW, drawH);
   }
 
   // =========================================================
-  // 3. SPRING-DAMPED SCROLL INTERPOLATION & HUD SYNC
+  // 3. SMOOTH SCROLL INTERPOLATION & CAPTION SYNC
   // =========================================================
   let targetProgress = 0;
   let smoothProgress = 0;
@@ -209,56 +262,30 @@
   function computeScrollProgress() {
     if (!pourSection) return 0;
     const rect = pourSection.getBoundingClientRect();
-    const scrollableDistance = rect.height - window.innerHeight;
-    if (scrollableDistance <= 0) return 0;
-    const scrolled = -rect.top;
-    return Math.max(0, Math.min(1, scrolled / scrollableDistance));
+    const scrollable = rect.height - window.innerHeight;
+    if (scrollable <= 0) return 0;
+    return Math.max(0, Math.min(1, -rect.top / scrollable));
   }
 
-  function updatePageFallbackProgress() {
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    if (docHeight > 0) {
-      const ratio = Math.max(0, Math.min(1, window.scrollY / docHeight));
-      document.documentElement.style.setProperty('--js-page-progress', ratio.toFixed(4));
-    }
+  function syncHeaderSurface() {
+    if (!siteHeader || !pourSection) return;
+    const rect = pourSection.getBoundingClientRect();
+    siteHeader.classList.toggle('on-paper', rect.bottom <= 64);
   }
 
-  function updateHUD(progress) {
-    // Visual cup starts ~12% filled in Frame 001 and reaches 100% full at Frame 300
-    const cupFillPct = Math.round(12 + progress * 88);
-    if (gaugePct) gaugePct.textContent = `${cupFillPct}%`;
-    if (gaugeFill) {
-      const scaleVal = (0.12 + progress * 0.88).toFixed(3);
-      gaugeFill.style.setProperty('--cup-fill-ratio', scaleVal);
+  function syncStoryState(progress) {
+    if (hairlineFill) {
+      hairlineFill.style.transform = `scaleX(${(0.03 + progress * 0.97).toFixed(3)})`;
     }
 
-    // Brew Phase Pill
-    if (phaseNameEl) {
-      if (progress < 0.32) {
-        phaseNameEl.textContent = '01 · Estate Decoction';
-      } else if (progress < 0.47) {
-        phaseNameEl.textContent = '02 · Spice Crema Bloom';
-      } else if (progress < 0.85) {
-        phaseNameEl.textContent = '03 · Steamed A2 Milk';
-      } else {
-        phaseNameEl.textContent = '04 · Signature Rosetta';
-      }
-    }
+    let nextIdx = 0;
+    if (progress < 0.24) nextIdx = 0;
+    else if (progress < 0.54) nextIdx = 1;
+    else if (progress < 0.83) nextIdx = 2;
+    else nextIdx = 3;
 
-    // Story Card Synchronization
-    let nextCardIndex = 0;
-    if (progress < 0.24) {
-      nextCardIndex = 0;
-    } else if (progress < 0.54) {
-      nextCardIndex = 1;
-    } else if (progress < 0.83) {
-      nextCardIndex = 2;
-    } else {
-      nextCardIndex = 3;
-    }
-
-    if (nextCardIndex !== activeCardIndex) {
-      activeCardIndex = nextCardIndex;
+    if (nextIdx !== activeCardIndex) {
+      activeCardIndex = nextIdx;
       storyCards.forEach((card, idx) => {
         card.classList.toggle('is-active', idx === activeCardIndex);
       });
@@ -269,39 +296,35 @@
     rafId = null;
 
     if (reducedMotionQuery.matches) {
-      // Snap cleanly to milestone frames for reduced-motion users
       const milestones = [0, 0.32, 0.65, 1];
-      const bucket = Math.min(3, Math.floor(targetProgress * 3.99));
-      smoothProgress = milestones[bucket];
+      smoothProgress = milestones[Math.min(3, Math.floor(targetProgress * 3.99))];
     } else {
-      // Tighter response on touch screens, buttery glide on mouse-wheel / trackpad
       const damping = coarsePointerQuery.matches ? 0.24 : 0.14;
       const delta = targetProgress - smoothProgress;
-
-      if (Math.abs(delta) > 0.00025) {
-        smoothProgress += delta * damping;
-      } else {
-        smoothProgress = targetProgress;
-      }
+      smoothProgress = Math.abs(delta) > 0.00025 ? smoothProgress + delta * damping : targetProgress;
     }
 
     const exactFrame = 1 + smoothProgress * (TOTAL_FRAMES - 1);
     const { lowerImg, upperImg, alpha, key } = getBracketingFrames(exactFrame);
+    const isPortrait = viewWidth / viewHeight < 1.04;
 
-    if (lowerImg && (forceDraw || key !== lastRenderedIndex)) {
-      ctx.globalAlpha = 1;
-      drawFrameToStage(lowerImg);
-      if (upperImg && upperImg !== lowerImg && alpha > 0.02) {
-        ctx.globalAlpha = alpha;
-        drawFrameToStage(upperImg);
+    if (lowerImg && (forceDraw || key !== lastRenderedKey)) {
+      if (isPortrait) {
+        drawPortraitSeamless(lowerImg, upperImg, alpha, smoothProgress);
+      } else {
         ctx.globalAlpha = 1;
+        drawLandscapeFullBleed(lowerImg);
+        if (upperImg && upperImg !== lowerImg && alpha > 0.02) {
+          ctx.globalAlpha = alpha;
+          drawLandscapeFullBleed(upperImg);
+          ctx.globalAlpha = 1;
+        }
       }
-      lastRenderedIndex = key;
+      lastRenderedKey = key;
     }
 
-    updateHUD(smoothProgress);
+    syncStoryState(smoothProgress);
 
-    // Continue rAF loop ONLY while still gliding toward targetProgress (0% idle CPU!)
     if (!reducedMotionQuery.matches && Math.abs(targetProgress - smoothProgress) > 0.00025) {
       rafId = window.requestAnimationFrame(() => renderTick(false));
     }
@@ -320,10 +343,7 @@
 
   function onScroll() {
     targetProgress = computeScrollProgress();
-    updatePageFallbackProgress();
-    if (siteHeader) {
-      siteHeader.classList.toggle('is-scrolled', window.scrollY > 36);
-    }
+    syncHeaderSurface();
     requestRender(false);
   }
 
@@ -334,127 +354,110 @@
   }
 
   // =========================================================
-  // 4. CAFÉ MENU DATA, FILTERING & TASTING TRAY (PRE-ORDER)
+  // 4. CLASSIC CAFÉ PRINTED MENU & PICKUP TRAY
   // =========================================================
   const MENU_ITEMS = [
     {
       id: 'masala-kettle',
       category: 'latte',
-      tag: 'House Signature',
-      name: 'Heirloom Kettle Masala Chai',
+      name: 'Kettle Masala Chai',
       price: 160,
-      desc: 'Upper Assam second-flush simmered with green Malabar cardamom, ginger root, and velvety micro-foam.',
-      notes: '240 ml · Hot'
+      vessel: '220 ml · Hot',
+      desc: 'Second-flush Upper Assam simmered with hand-pounded Wayanad green cardamom, ginger root, and whole milk.'
     },
     {
-      id: 'rosetta-chai-latte',
+      id: 'jaggery-latte',
       category: 'latte',
-      tag: 'As Seen in The Pour',
       name: 'Caramelized Jaggery Tea Latte',
       price: 210,
-      desc: 'Double-strength Nilgiri espresso-style tea concentrate folded with 65°C steamed A2 milk & palm jaggery.',
-      notes: '260 ml · Rosetta Art'
+      vessel: '250 ml · Rosetta Pour',
+      desc: 'Double-strength Nilgiri black concentrate folded with 65°C micro-foamed A2 milk and unrefined palm jaggery.'
     },
     {
-      id: 'saffron-pistachio',
+      id: 'saffron-chai',
       category: 'latte',
-      tag: 'Seasonal',
-      name: 'Kashmiri Saffron & Pistachio Chai',
+      name: 'Pampore Saffron & Pistachio',
       price: 240,
-      desc: 'Pampore saffron strands steeped in creamy spiced tea, finished with roasted pistachio crumble.',
-      notes: '240 ml · Rich & Floral'
+      vessel: '220 ml · Hot',
+      desc: 'Slow-steeped Kashmiri saffron strands over spiced Assam liquor, finished with crushed roasted pistachio.'
     },
     {
-      id: 'darjeeling-gold',
+      id: 'darjeeling-pot',
       category: 'estate',
-      tag: 'Single Estate',
-      name: 'Margaret’s Hope Darjeeling Pot',
+      name: 'Margaret’s Hope First-Flush',
       price: 230,
-      desc: 'Whole-leaf spring flush with crisp muscatel grape notes and sunlit Himalayan floral finish.',
-      notes: '350 ml Glass Teapot'
+      vessel: '350 ml Teapot',
+      desc: 'Spring-harvested whole Darjeeling leaf with crisp muscatel aromatics and a clear golden cup.'
     },
     {
-      id: 'smoked-assam',
+      id: 'orthodox-assam',
       category: 'estate',
-      tag: 'Artisan Black',
       name: 'Golden Tippy Orthodox Assam',
       price: 190,
-      desc: 'Honeyed maltiness and deep amber liquor with zero bitterness — served pure or with wild forest honey.',
-      notes: '350 ml Glass Teapot'
+      vessel: '350 ml Teapot',
+      desc: 'Rich honeyed maltiness from Upper Assam tippy leaves, served pure or alongside wild forest honey.'
     },
     {
-      id: 'hibiscus-iced',
+      id: 'hibiscus-cold',
       category: 'estate',
-      tag: 'Cold Steep',
-      name: 'Nilgiri Peach & Hibiscus Cold Brew',
+      name: 'Nilgiri White & Hibiscus Cold Steep',
       price: 200,
-      desc: '14-hour cold-extracted high-grown white tea brightened with tart hibiscus petals and fresh mint.',
-      notes: '300 ml · Over Crystal Ice'
+      vessel: '300 ml · Chilled',
+      desc: 'Fourteen-hour cold extraction of high-elevation white tea with tart sun-dried hibiscus and garden mint.'
     },
     {
       id: 'bun-maska',
       category: 'bites',
-      tag: 'Kettle Classic',
-      name: 'Toasted Brioche Bun Maska',
+      name: 'Griddled Brioche Bun Maska',
       price: 140,
-      desc: 'Griddle-toasted milk brioche slathered with cultured white butter, cardamom sugar, and tutty-fruity.',
-      notes: 'Served Piping Warm'
+      vessel: 'Warm off the iron',
+      desc: 'House-baked milk brioche toasted crisp, spread generously with whipped cultured white butter and cardamom sugar.'
     },
     {
-      id: 'cardamom-shortbread',
+      id: 'elaichi-shortbread',
       category: 'bites',
-      tag: 'Bakehouse',
       name: 'Brown-Butter Elaichi Shortbread',
       price: 150,
-      desc: 'Crumbly toasted-butter shortbread fingers flecked with freshly ground Wayanad cardamom seeds.',
-      notes: 'Plate of 3'
-    },
-    {
-      id: 'mushroom-puff',
-      category: 'bites',
-      tag: 'Savory',
-      name: 'Truffle Pepper Mushroom Khari Puff',
-      price: 195,
-      desc: '36-layer flaky puff pastry filled with caramelized button mushrooms, thyme, and Tellicherry black pepper.',
-      notes: 'Fresh From Oven'
+      vessel: 'Three fingers',
+      desc: 'Crumbly nutty brown-butter shortbread speckled with freshly ground green cardamom seeds and flaky sea salt.'
     }
   ];
 
   const SPECIAL_FLIGHT = {
     id: 'flight',
-    name: 'The Junction 3-Pour Tasting Flight',
+    name: 'Three-Cup Tasting Flight',
     price: 340
   };
 
   const menuGrid = document.getElementById('menu-grid');
-  const filterChips = Array.from(document.querySelectorAll('.filter-chip'));
-  const tray = new Map(); // id -> { item, qty }
+  const filterTabs = Array.from(document.querySelectorAll('.filter-tab'));
+  const tray = new Map();
+  let currentCategory = 'all';
 
   function renderMenu(category = 'all') {
     if (!menuGrid) return;
-    const filtered = category === 'all'
+    const list = category === 'all'
       ? MENU_ITEMS
       : MENU_ITEMS.filter((item) => item.category === category);
 
-    menuGrid.innerHTML = filtered
+    menuGrid.innerHTML = list
       .map((item) => {
         const inTray = tray.get(item.id);
-        const btnText = inTray ? `In Tray (${inTray.qty})` : '+ Add to Tray';
-        const addedClass = inTray ? 'is-added' : '';
+        const label = inTray ? `Added (${inTray.qty})` : 'Add';
+        const cls = inTray ? 'is-added' : '';
         return `
-          <article class="menu-card">
-            <div>
-              <span class="menu-tag">${item.tag}</span>
-              <div class="menu-card-top">
+          <article class="menu-entry">
+            <div class="menu-entry-main">
+              <div class="menu-title-line">
                 <h3>${item.name}</h3>
-                <span class="menu-price">₹${item.price}</span>
+                <span class="menu-vessel">${item.vessel}</span>
               </div>
               <p class="menu-desc">${item.desc}</p>
             </div>
-            <div class="menu-card-footer">
-              <span class="menu-notes">${item.notes}</span>
-              <button type="button" class="btn-add-item ${addedClass}" data-add-id="${item.id}">
-                ${btnText}
+            <div class="menu-entry-side">
+              <span class="menu-price">₹${item.price}</span>
+              <button type="button" class="btn-add-line ${cls}" data-add-id="${item.id}" aria-label="Add ${item.name} to order">
+                ${label}
               </button>
             </div>
           </article>
@@ -463,44 +466,19 @@
       .join('');
   }
 
-  let currentCategory = 'all';
-
-  filterChips.forEach((chip) => {
-    chip.addEventListener('click', () => {
-      currentCategory = chip.dataset.category || 'all';
-      filterChips.forEach((c) => {
-        const active = c === chip;
-        c.classList.toggle('is-active', active);
-        c.setAttribute('aria-selected', String(active));
+  filterTabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      currentCategory = tab.dataset.category || 'all';
+      filterTabs.forEach((t) => {
+        const active = t === tab;
+        t.classList.toggle('is-active', active);
+        t.setAttribute('aria-selected', String(active));
       });
       renderMenu(currentCategory);
     });
   });
 
-  function addToTray(itemObj) {
-    const existing = tray.get(itemObj.id);
-    if (existing) {
-      existing.qty += 1;
-    } else {
-      tray.set(itemObj.id, { item: itemObj, qty: 1 });
-    }
-    syncTrayUI();
-    renderMenu(currentCategory);
-  }
-
-  function changeQty(id, delta) {
-    const entry = tray.get(id);
-    if (!entry) return;
-    entry.qty += delta;
-    if (entry.qty <= 0) {
-      tray.delete(id);
-    }
-    syncTrayUI();
-    renderMenu(currentCategory);
-  }
-
   const trayCountEl = document.getElementById('tray-count');
-  const mobileTrayCountEl = document.getElementById('mobile-tray-count');
   const trayItemsList = document.getElementById('tray-items-list');
   const trayTotalEl = document.getElementById('tray-total');
   const placeOrderBtn = document.getElementById('place-order-btn');
@@ -514,13 +492,12 @@
     });
 
     if (trayCountEl) trayCountEl.textContent = String(count);
-    if (mobileTrayCountEl) mobileTrayCountEl.textContent = String(count);
     if (trayTotalEl) trayTotalEl.textContent = `₹${total}`;
     if (placeOrderBtn) placeOrderBtn.disabled = count === 0;
 
     if (!trayItemsList) return;
     if (count === 0) {
-      trayItemsList.innerHTML = `<div class="tray-empty">Your Tasting Tray is empty. Tap any brew from Today’s Pour List to add it!</div>`;
+      trayItemsList.innerHTML = `<p class="tray-empty">No items selected yet. Choose any tea or bakehouse plate from the menu.</p>`;
       return;
     }
 
@@ -530,12 +507,12 @@
         <div class="tray-row">
           <div class="tray-row-info">
             <strong>${item.name}</strong>
-            <span>₹${item.price * qty} (₹${item.price} each)</span>
+            <span>₹${item.price * qty}</span>
           </div>
           <div class="qty-controls">
-            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-qty-delta="-1" aria-label="Decrease quantity of ${item.name}">−</button>
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-qty-delta="-1" aria-label="Remove one ${item.name}">&minus;</button>
             <span aria-live="polite">${qty}</span>
-            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-qty-delta="1" aria-label="Increase quantity of ${item.name}">+</button>
+            <button type="button" class="qty-btn" data-qty-id="${item.id}" data-qty-delta="1" aria-label="Add one ${item.name}">+</button>
           </div>
         </div>
       `);
@@ -543,17 +520,32 @@
     trayItemsList.innerHTML = rows.join('');
   }
 
+  function addToTray(itemObj) {
+    const existing = tray.get(itemObj.id);
+    if (existing) existing.qty += 1;
+    else tray.set(itemObj.id, { item: itemObj, qty: 1 });
+    syncTrayUI();
+    renderMenu(currentCategory);
+  }
+
+  function changeQty(id, delta) {
+    const entry = tray.get(id);
+    if (!entry) return;
+    entry.qty += delta;
+    if (entry.qty <= 0) tray.delete(id);
+    syncTrayUI();
+    renderMenu(currentCategory);
+  }
+
   document.addEventListener('click', (event) => {
     const addBtn = event.target.closest('[data-add-id]');
     if (addBtn) {
-      const id = addBtn.getAttribute('data-add-id');
-      const found = MENU_ITEMS.find((m) => m.id === id);
+      const found = MENU_ITEMS.find((m) => m.id === addBtn.getAttribute('data-add-id'));
       if (found) addToTray(found);
       return;
     }
 
-    const quickFlightBtn = event.target.closest('[data-quick-add="flight"]');
-    if (quickFlightBtn) {
+    if (event.target.closest('[data-quick-add="flight"]')) {
       addToTray(SPECIAL_FLIGHT);
       openDialog('tray-dialog');
       return;
@@ -561,55 +553,24 @@
 
     const qtyBtn = event.target.closest('[data-qty-id]');
     if (qtyBtn) {
-      const id = qtyBtn.getAttribute('data-qty-id');
-      const delta = Number(qtyBtn.getAttribute('data-qty-delta') || 0);
-      changeQty(id, delta);
+      changeQty(
+        qtyBtn.getAttribute('data-qty-id'),
+        Number(qtyBtn.getAttribute('data-qty-delta') || 0)
+      );
     }
   });
 
   // =========================================================
-  // 5. MOBILE DRAWER & NATIVE <DIALOG> MODALS (LIGHT DISMISS)
+  // 5. DIALOGS & FORMS
   // =========================================================
-  const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-  const mobileDrawer = document.getElementById('mobile-drawer');
-
-  function closeMobileDrawer() {
-    if (!mobileDrawer || !mobileMenuBtn) return;
-    mobileDrawer.hidden = true;
-    mobileMenuBtn.setAttribute('aria-expanded', 'false');
-  }
-
-  if (mobileMenuBtn && mobileDrawer) {
-    mobileMenuBtn.addEventListener('click', () => {
-      const willOpen = mobileDrawer.hidden;
-      mobileDrawer.hidden = !willOpen;
-      mobileMenuBtn.setAttribute('aria-expanded', String(willOpen));
-    });
-
-    mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', closeMobileDrawer);
-    });
-  }
-
   function openDialog(id) {
-    closeMobileDrawer();
     const dlg = document.getElementById(id);
     if (dlg && typeof dlg.showModal === 'function' && !dlg.open) {
       dlg.showModal();
     }
   }
 
-  function closeDialog(id) {
-    const dlg = document.getElementById(id);
-    if (dlg && dlg.open) {
-      dlg.close();
-    }
-  }
-
   document.getElementById('open-tray-btn')?.addEventListener('click', () => openDialog('tray-dialog'));
-  document.getElementById('mobile-bar-tray-btn')?.addEventListener('click', () => openDialog('tray-dialog'));
-  document.getElementById('open-reserve-btn')?.addEventListener('click', () => openDialog('reserve-dialog'));
-  document.getElementById('mobile-reserve-btn')?.addEventListener('click', () => openDialog('reserve-dialog'));
 
   document.querySelectorAll('[data-open-reserve]').forEach((btn) => {
     btn.addEventListener('click', () => openDialog('reserve-dialog'));
@@ -617,54 +578,46 @@
 
   document.querySelectorAll('[data-close-dialog]').forEach((btn) => {
     btn.addEventListener('click', () => {
-      const targetId = btn.getAttribute('data-close-dialog');
-      if (targetId) closeDialog(targetId);
+      const id = btn.getAttribute('data-close-dialog');
+      const dlg = id ? document.getElementById(id) : null;
+      if (dlg?.open) dlg.close();
     });
   });
 
-  // Backdrop click light-dismiss for native <dialog>
   document.querySelectorAll('.modal-dialog').forEach((dlg) => {
     dlg.addEventListener('click', (event) => {
-      if (event.target === dlg) {
-        dlg.close();
-      }
+      if (event.target === dlg) dlg.close();
     });
   });
 
-  // Form Submissions
   const trayForm = document.getElementById('tray-checkout-form');
   const trayFeedback = document.getElementById('tray-feedback');
-  if (trayForm) {
-    trayForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      if (tray.size === 0) return;
-      const name = document.getElementById('pickup-name')?.value.trim() || 'Guest';
-      const milk = document.getElementById('pickup-milk')?.value || 'A2 Whole Milk';
-      const token = Math.floor(100 + Math.random() * 900);
-      if (trayFeedback) {
-        trayFeedback.textContent = `Kettle Ticket #TJ-${token} confirmed for ${name} (${milk}). Ready at the counter in ~8 mins!`;
-      }
-      tray.clear();
-      syncTrayUI();
-      renderMenu(currentCategory);
-      trayForm.reset();
-    });
-  }
+  trayForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (tray.size === 0) return;
+    const name = document.getElementById('pickup-name')?.value.trim() || 'Guest';
+    const milk = document.getElementById('pickup-milk')?.value || 'A2 Whole Milk';
+    if (trayFeedback) {
+      trayFeedback.textContent = `Thank you, ${name}. Your order (${milk}) is with the bar and will be ready in ~8 minutes.`;
+    }
+    tray.clear();
+    syncTrayUI();
+    renderMenu(currentCategory);
+    trayForm.reset();
+  });
 
   const reserveForm = document.getElementById('reserve-form');
   const reserveFeedback = document.getElementById('reserve-feedback');
-  if (reserveForm) {
-    reserveForm.addEventListener('submit', (event) => {
-      event.preventDefault();
-      const guestName = document.getElementById('guest-name')?.value.trim() || 'Guest';
-      const guestCount = document.getElementById('guest-count')?.value || '2 Guests';
-      const visitTime = document.getElementById('visit-time')?.value || 'Afternoon Chai';
-      if (reserveFeedback) {
-        reserveFeedback.textContent = `Warm table held for ${guestName} (${guestCount}) at ${visitTime}. See you at Tea Junction!`;
-      }
-      reserveForm.reset();
-    });
-  }
+  reserveForm?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const guestName = document.getElementById('guest-name')?.value.trim() || 'Guest';
+    const guestCount = document.getElementById('guest-count')?.value || '2 Guests';
+    const visitTime = document.getElementById('visit-time')?.value || '4:30 pm';
+    if (reserveFeedback) {
+      reserveFeedback.textContent = `Table held for ${guestName} (${guestCount}) at ${visitTime}. We look forward to hosting you.`;
+    }
+    reserveForm.reset();
+  });
 
   // =========================================================
   // 6. INITIALIZE
@@ -674,6 +627,6 @@
   resizeCanvas();
   targetProgress = computeScrollProgress();
   smoothProgress = targetProgress;
-  updatePageFallbackProgress();
+  syncHeaderSurface();
   preloadAllFrames();
 })();
