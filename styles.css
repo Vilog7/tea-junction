@@ -442,17 +442,31 @@ button {
   background:
     linear-gradient(
       180deg,
-      rgba(16, 10, 7, 0.52) 0%,
-      rgba(16, 10, 7, 0.04) 24%,
-      rgba(16, 10, 7, 0.12) 52%,
-      rgba(14, 9, 6, 0.78) 78%,
-      rgba(14, 9, 6, 0.95) 100%
-    ),
-    radial-gradient(
-      circle at 56% 44%,
-      rgba(20, 13, 9, 0) 35%,
-      rgba(14, 9, 6, 0.4) 100%
+      rgba(16, 10, 7, 0.42) 0%,
+      rgba(16, 10, 7, 0) 16%,
+      rgba(16, 10, 7, 0) 58%,
+      rgba(14, 9, 6, 0.84) 76%,
+      rgba(14, 9, 6, 0.97) 100%
     );
+}
+
+@media (min-width: 52rem) {
+  .stage-vignette {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(16, 10, 7, 0.52) 0%,
+        rgba(16, 10, 7, 0.04) 24%,
+        rgba(16, 10, 7, 0.12) 52%,
+        rgba(14, 9, 6, 0.78) 78%,
+        rgba(14, 9, 6, 0.95) 100%
+      ),
+      radial-gradient(
+        circle at 56% 44%,
+        rgba(20, 13, 9, 0) 35%,
+        rgba(14, 9, 6, 0.4) 100%
+      );
+  }
 }
 
 /* Stage Top HUD */
@@ -522,36 +536,36 @@ button {
   }
 }
 
-/* Vertical Cup Fill Gauge */
+/* Cup Fill Gauge:
+   Compact horizontal bar below the cup stage on mobile (so it never covers the cup handle/spout!),
+   vertical pill gauge on desktop */
 .cup-gauge {
   position: absolute;
-  right: max(0.85rem, env(safe-area-inset-right, 0px));
-  top: 50%;
-  transform: translateY(-58%);
+  left: max(1rem, env(safe-area-inset-left, 0px));
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  top: calc(var(--header-height) + env(safe-area-inset-top, 0px) + 2.2rem);
   z-index: 4;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  gap: 0.45rem;
-  padding: 0.65rem 0.45rem;
-  border-radius: var(--radius-pill);
-  background: rgba(20, 13, 9, 0.68);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(250, 243, 232, 0.16);
+  gap: 0.55rem;
+  padding: 0;
+  background: transparent;
+  border: none;
+  pointer-events: none;
 }
 
 .cup-gauge-icon {
   color: var(--color-amber-bright);
-  display: grid;
-  place-items: center;
+  display: none;
 }
 
 .gauge-track {
-  width: 6px;
-  height: 6.5rem;
+  flex: 1;
+  max-width: 7.5rem;
+  height: 4px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.18);
   position: relative;
   overflow: hidden;
 }
@@ -559,17 +573,19 @@ button {
 .gauge-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #fde68a 0%, var(--color-amber-bright) 45%, var(--color-copper) 100%);
-  transform-origin: 50% 100%;
-  transform: scaleY(0.08);
+  background: linear-gradient(90deg, var(--color-copper) 0%, var(--color-amber-bright) 60%, #fde68a 100%);
+  transform-origin: 0% 50%;
+  transform: scaleX(var(--cup-fill-ratio, 0.12));
   border-radius: var(--radius-pill);
 }
 
 .gauge-readout {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  line-height: 1.1;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.3rem;
+  line-height: 1;
+  text-shadow: 0 2px 10px rgba(10, 6, 4, 0.95);
 }
 
 .gauge-pct {
@@ -581,10 +597,9 @@ button {
 
 .gauge-caption {
   font-family: var(--font-mono);
-  font-size: 0.5rem;
+  font-size: 0.58rem;
   letter-spacing: 0.08em;
   color: var(--color-text-muted-light);
-  margin-top: 0.12rem;
 }
 
 /* Synchronized Story Overlay Cards */
@@ -595,7 +610,7 @@ button {
   max-width: 76rem;
   margin: 0 auto;
   padding: 0 max(1rem, env(safe-area-inset-left, 0px))
-    calc(5rem + env(safe-area-inset-bottom, 0px))
+    calc(4.65rem + env(safe-area-inset-bottom, 0px))
     max(1rem, env(safe-area-inset-left, 0px));
   display: grid;
 }
@@ -605,12 +620,38 @@ button {
     padding-bottom: 3rem;
   }
   .cup-gauge {
+    left: auto;
     right: 2rem;
+    top: 50%;
     transform: translateY(-50%);
+    flex-direction: column;
+    gap: 0.45rem;
     padding: 0.85rem 0.6rem;
+    border-radius: var(--radius-pill);
+    background: rgba(20, 13, 9, 0.68);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(250, 243, 232, 0.16);
+  }
+  .cup-gauge-icon {
+    display: grid;
+    place-items: center;
   }
   .gauge-track {
+    flex: none;
+    max-width: none;
+    width: 6px;
     height: 9rem;
+  }
+  .gauge-fill {
+    background: linear-gradient(180deg, #fde68a 0%, var(--color-amber-bright) 45%, var(--color-copper) 100%);
+    transform-origin: 50% 100%;
+    transform: scaleY(var(--cup-fill-ratio, 0.12));
+  }
+  .gauge-readout {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.12rem;
   }
 }
 

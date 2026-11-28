@@ -164,11 +164,69 @@
     requestRender(true);
   }
 
-  function drawCoverWithFocalPoint(img) {
+  function drawFrameToStage(img, isOverlayBlend = false) {
     if (!ctx || !img) return;
     const viewRatio = canvasCssWidth / canvasCssHeight;
     const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
+    const isPortraitMobile = viewRatio < 1.02;
 
+    if (isPortraitMobile) {
+      // 1. On base pass, paint a rich ambient dark-espresso backdrop + soft blurred glow
+      if (!isOverlayBlend) {
+        ctx.fillStyle = '#140d09';
+        ctx.fillRect(0, 0, canvasCssWidth, canvasCssHeight);
+
+        // Softly blurred atmospheric color wash behind the crisp stage
+        const bgHeight = canvasCssHeight;
+        const bgWidth = bgHeight * imgRatio;
+        const bgX = (canvasCssWidth - bgWidth) * 0.58;
+        ctx.save();
+        if ('filter' in ctx) {
+          ctx.filter = 'blur(22px)';
+        }
+        ctx.globalAlpha = 0.28;
+        ctx.drawImage(img, bgX, 0, bgWidth, bgHeight);
+        ctx.restore();
+      }
+
+      // 2. Crisp uncropped cup & kettle stage in the upper-middle mobile viewport
+      // 1.15x width with 0.66 X-anchor displays x = 8%..96% & y = 0%..100% of the frame,
+      // keeping 100% of the ceramic cup, handle, wooden board, and kettle spout visible!
+      const drawWidth = canvasCssWidth * 1.15;
+      const drawHeight = drawWidth / imgRatio;
+      const offsetX = (canvasCssWidth - drawWidth) * 0.66;
+
+      // Position cleanly below header + top HUD, well above bottom story text
+      const desiredTop = Math.max(108, Math.min(148, canvasCssHeight * 0.165));
+      const maxStageTop = Math.max(96, canvasCssHeight * 0.5 - drawHeight);
+      const offsetY = Math.min(desiredTop, maxStageTop);
+
+      ctx.drawImage(img, offsetX, offsetY, drawWidth, drawHeight);
+
+      // 3. Micro edge feathering (10px) into ambient backdrop so the cup base at y=99% stays 100% bright
+      if (!isOverlayBlend) {
+        const feather = 10;
+        const topGrad = ctx.createLinearGradient(0, offsetY - 1, 0, offsetY + feather);
+        topGrad.addColorStop(0, 'rgba(20, 13, 9, 0.85)');
+        topGrad.addColorStop(1, 'rgba(20, 13, 9, 0)');
+        ctx.fillStyle = topGrad;
+        ctx.fillRect(0, offsetY - 2, canvasCssWidth, feather + 2);
+
+        const botGrad = ctx.createLinearGradient(
+          0,
+          offsetY + drawHeight - feather,
+          0,
+          offsetY + drawHeight + 1
+        );
+        botGrad.addColorStop(0, 'rgba(20, 13, 9, 0)');
+        botGrad.addColorStop(1, 'rgba(20, 13, 9, 0.88)');
+        ctx.fillStyle = botGrad;
+        ctx.fillRect(0, offsetY + drawHeight - feather, canvasCssWidth, feather + 2);
+      }
+      return;
+    }
+
+    // Landscape / Tablet / Desktop full-bleed cover with cup-preserving vertical anchor
     let drawWidth;
     let drawHeight;
 
@@ -180,13 +238,8 @@
       drawWidth = canvasCssHeight * imgRatio;
     }
 
-    // Smart focal point:
-    // On portrait mobile screens, anchor X at 54% so BOTH the ceramic cup AND
-    // the pouring kettle/milk-pitcher spout stay framed harmoniously!
-    const isPortrait = viewRatio < 0.95;
-    const focalX = isPortrait ? 0.54 : 0.5;
-    const focalY = isPortrait ? 0.47 : 0.52;
-
+    const focalX = 0.54;
+    const focalY = viewRatio > imgRatio ? 0.66 : 0.52;
     const offsetX = (canvasCssWidth - drawWidth) * focalX;
     const offsetY = (canvasCssHeight - drawHeight) * focalY;
 
@@ -224,7 +277,7 @@
     if (gaugePct) gaugePct.textContent = `${cupFillPct}%`;
     if (gaugeFill) {
       const scaleVal = (0.12 + progress * 0.88).toFixed(3);
-      gaugeFill.style.transform = `scaleY(${scaleVal})`;
+      gaugeFill.style.setProperty('--cup-fill-ratio', scaleVal);
     }
 
     // Brew Phase Pill
@@ -285,11 +338,38 @@
 
     if (lowerImg && (forceDraw || key !== lastRenderedIndex)) {
       ctx.globalAlpha = 1;
-      drawCoverWithFocalPoint(lowerImg);
+      drawFrameToStage(lowerImg, false);
       if (upperImg && upperImg !== lowerImg && alpha > 0.02) {
         ctx.globalAlpha = alpha;
-        drawCoverWithFocalPoint(upperImg);
+        drawFrameToStage(upperImg, true);
         ctx.globalAlpha = 1;
+        // Re-apply subtle micro edge feather on portrait mobile when blending two frames
+        if (canvasCssWidth / canvasCssHeight < 1.02) {
+          const imgRatio = SOURCE_WIDTH / SOURCE_HEIGHT;
+          const drawWidth = canvasCssWidth * 1.15;
+          const drawHeight = drawWidth / imgRatio;
+          const desiredTop = Math.max(108, Math.min(148, canvasCssHeight * 0.165));
+          const maxStageTop = Math.max(96, canvasCssHeight * 0.5 - drawHeight);
+          const offsetY = Math.min(desiredTop, maxStageTop);
+
+          const feather = 10;
+          const topGrad = ctx.createLinearGradient(0, offsetY - 1, 0, offsetY + feather);
+          topGrad.addColorStop(0, 'rgba(20, 13, 9, 0.85)');
+          topGrad.addColorStop(1, 'rgba(20, 13, 9, 0)');
+          ctx.fillStyle = topGrad;
+          ctx.fillRect(0, offsetY - 2, canvasCssWidth, feather + 2);
+
+          const botGrad = ctx.createLinearGradient(
+            0,
+            offsetY + drawHeight - feather,
+            0,
+            offsetY + drawHeight + 1
+          );
+          botGrad.addColorStop(0, 'rgba(20, 13, 9, 0)');
+          botGrad.addColorStop(1, 'rgba(20, 13, 9, 0.88)');
+          ctx.fillStyle = botGrad;
+          ctx.fillRect(0, offsetY + drawHeight - feather, canvasCssWidth, feather + 2);
+        }
       }
       lastRenderedIndex = key;
     }
